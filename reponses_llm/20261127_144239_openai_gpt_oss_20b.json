@@ -1,0 +1,163 @@
+{
+  "modele": "GPT-OSS 20B (OpenAI, open-weight, petit)",
+  "id_modele": "openai/gpt-oss-20b",
+  "prompt": "Voici un journal d'événements de 2000 passages aux urgences (13343 événements).\n\nActivités (nombre d'événements) :\n- Enregistrement accueil : 1972\n- Tri IAO : 1968\n- Attente box : 1968\n- Consultation médicale : 1846\n- Réévaluation médicale : 1467\n- Sortie domicile : 1188\n- Biologie : 1088\n- Imagerie : 728\n- Hospitalisation : 599\n- Avis spécialiste : 335\n- Départ sans avis : 122\n- Transfert autre établissement : 62\n\nLes 15 variantes les plus fréquentes (nombre de cas : séquence), couvrant 82 % des cas ; il existe 116 variantes au total :\n- 330 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Réévaluation médicale → Sortie domicile\n- 237 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Sortie domicile\n- 151 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Réévaluation médicale → Hospitalisation\n- 133 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Réévaluation médicale → Sortie domicile\n- 119 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Hospitalisation\n- 118 : Enregistrement accueil → Tri IAO → Attente box → Départ sans avis\n- 97 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Réévaluation médicale → Sortie domicile\n- 94 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Réévaluation médicale → Sortie domicile\n- 72 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Avis spécialiste → Réévaluation médicale → Sortie domicile\n- 68 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Réévaluation médicale → Hospitalisation\n- 62 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Biologie → Réévaluation médicale → Hospitalisation\n- 46 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Imagerie → Réévaluation médicale → Hospitalisation\n- 46 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Avis spécialiste → Réévaluation médicale → Sortie domicile\n- 35 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Imagerie → Avis spécialiste → Réévaluation médicale → Sortie domicile\n- 30 : Enregistrement accueil → Tri IAO → Attente box → Consultation médicale → Biologie → Avis spécialiste → Réévaluation médicale → Hospitalisation\n\nActivités de début de trace : Enregistrement accueil (1972), Tri IAO (28)\nActivités de fin de trace : Sortie domicile (1188), Hospitalisation (599), Départ sans avis (122), Transfert autre établissement (62), Réévaluation médicale (24), Consultation médicale (3), Imagerie (1), Attente box (1)\n\nRelations « directement suivi par » (fréquence ≥ 20) :\n- Enregistrement accueil → Tri IAO : 1940\n- Tri IAO → Attente box : 1936\n- Attente box → Consultation médicale : 1815\n- Réévaluation médicale → Sortie domicile : 924\n- Consultation médicale → Biologie : 855\n- Biologie → Réévaluation médicale : 715\n- Consultation médicale → Imagerie : 507\n- Réévaluation médicale → Hospitalisation : 460\n- Imagerie → Réévaluation médicale : 393\n- Avis spécialiste → Réévaluation médicale : 332\n- Consultation médicale → Sortie domicile : 246\n- Imagerie → Biologie : 215\n- Biologie → Imagerie : 208\n- Biologie → Avis spécialiste : 158\n- Consultation médicale → Hospitalisation : 127\n- Attente box → Départ sans avis : 121\n- Imagerie → Avis spécialiste : 105\n- Consultation médicale → Avis spécialiste : 72\n- Réévaluation médicale → Transfert autre établissement : 52\n- Enregistrement accueil → Attente box : 32\n- Tri IAO → Consultation médicale : 31\n- Consultation médicale → Réévaluation médicale : 27\n\nTâche : construis le modèle de processus qui décrit le mieux ce journal. Il doit rejouer la grande majorité des traces (fitness élevée) sans autoriser des comportements absents du journal (précision élevée).\nRègles : n'utilise QUE les noms d'activités listés ci-dessus, orthographiés à l'identique ; n'invente aucune activité ; chaque activité doit apparaître dans le modèle ; ne reproduis pas simplement la liste des variantes : généralise avec séquence, choix, parallèle et boucle.\n\nFormat de sortie : un arbre de processus en JSON.\n- Feuille activité : {\"activity\": \"<nom EXACT tel qu'écrit dans la liste>\"}\n- Feuille silencieuse (étape optionnelle ou saut) : {\"silent\": true}\n- Nœud : {\"operator\": \"sequence\" | \"xor\" | \"parallel\" | \"loop\", \"children\": [ ... ]}\n  * sequence : enfants exécutés dans l'ordre\n  * xor : un seul enfant est exécuté (pour rendre une étape optionnelle : xor avec {\"silent\": true})\n  * parallel : tous les enfants sont exécutés, dans n'importe quel ordre\n  * loop : exactement 2 enfants [corps, retour] ; le corps s'exécute, puis éventuellement (retour, corps) se répète\n\nExemple (hors sujet, pour illustrer le format) :\n{\"operator\":\"sequence\",\"children\":[{\"activity\":\"A\"},{\"operator\":\"xor\",\"children\":[{\"activity\":\"B\"},{\"silent\":true}]},{\"operator\":\"parallel\",\"children\":[{\"activity\":\"C\"},{\"activity\":\"D\"}]},{\"activity\":\"E\"}]}",
+  "tentatives": [
+    {
+      "text": "",
+      "tokens_in": 1402,
+      "tokens_out": 6000,
+      "secondes": 7.33,
+      "erreurs": [
+        "JSON invalide : aucun objet JSON trouvé dans la réponse"
+      ]
+    },
+    {
+      "text": "{\"operator\":\"sequence\",\"children\":[{\"activity\":\"Enregistrement accueil\"},{\"operator\":\"xor\",\"children\":[{\"operator\":\"sequence\",\"children\":[{\"activity\":\"Tri IAO\"},{\"activity\":\"Attente box\"}]},{\"activity\":\"Attente box\"}]},{\"operator\":\"xor\",\"children\":[{\"activity\":\"Départ sans avis\"},{\"operator\":\"sequence\",\"children\":[{\"activity\":\"Consultation médicale\"},{\"operator\":\"xor\",\"children\":[{\"activity\":\"Sortie domicile\"},{\"activity\":\"Hospitalisation\"},{\"activity\":\"Transfert autre établissement\"},{\"operator\":\"sequence\",\"children\":[{\"operator\":\"parallel\",\"children\":[{\"operator\":\"xor\",\"children\":[{\"activity\":\"Biologie\"},{\"silent\":true}]},{\"operator\":\"xor\",\"children\":[{\"activity\":\"Imagerie\"},{\"silent\":true}]},{\"operator\":\"xor\",\"children\":[{\"activity\":\"Avis spécialiste\"},{\"silent\":true}]}]},{\"activity\":\"Réévaluation médicale\"},{\"operator\":\"xor\",\"children\":[{\"activity\":\"Sortie domicile\"},{\"activity\":\"Hospitalisation\"},{\"activity\":\"Transfert autre établissement\"},{\"silent\":true}]}]}]}]}]}]}",
+      "tokens_in": 1442,
+      "tokens_out": 5884,
+      "secondes": 7.31,
+      "erreurs": []
+    }
+  ],
+  "arbre_json": {
+    "operator": "sequence",
+    "children": [
+      {
+        "activity": "Enregistrement accueil"
+      },
+      {
+        "operator": "xor",
+        "children": [
+          {
+            "operator": "sequence",
+            "children": [
+              {
+                "activity": "Tri IAO"
+              },
+              {
+                "activity": "Attente box"
+              }
+            ]
+          },
+          {
+            "activity": "Attente box"
+          }
+        ]
+      },
+      {
+        "operator": "xor",
+        "children": [
+          {
+            "activity": "Départ sans avis"
+          },
+          {
+            "operator": "sequence",
+            "children": [
+              {
+                "activity": "Consultation médicale"
+              },
+              {
+                "operator": "xor",
+                "children": [
+                  {
+                    "activity": "Sortie domicile"
+                  },
+                  {
+                    "activity": "Hospitalisation"
+                  },
+                  {
+                    "activity": "Transfert autre établissement"
+                  },
+                  {
+                    "operator": "sequence",
+                    "children": [
+                      {
+                        "operator": "parallel",
+                        "children": [
+                          {
+                            "operator": "xor",
+                            "children": [
+                              {
+                                "activity": "Biologie"
+                              },
+                              {
+                                "silent": true
+                              }
+                            ]
+                          },
+                          {
+                            "operator": "xor",
+                            "children": [
+                              {
+                                "activity": "Imagerie"
+                              },
+                              {
+                                "silent": true
+                              }
+                            ]
+                          },
+                          {
+                            "operator": "xor",
+                            "children": [
+                              {
+                                "activity": "Avis spécialiste"
+                              },
+                              {
+                                "silent": true
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "activity": "Réévaluation médicale"
+                      },
+                      {
+                        "operator": "xor",
+                        "children": [
+                          {
+                            "activity": "Sortie domicile"
+                          },
+                          {
+                            "activity": "Hospitalisation"
+                          },
+                          {
+                            "activity": "Transfert autre établissement"
+                          },
+                          {
+                            "silent": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "valide": true,
+  "erreurs": {
+    "syntaxe": [],
+    "activites_inventees": [],
+    "activites_manquantes": [],
+    "reparations": []
+  },
+  "metriques": {
+    "fitness": 0.9938,
+    "traces_conformes_%": 94.0,
+    "precision": 0.9879,
+    "f_score": 0.9908,
+    "fitness_tbr": 0.9926,
+    "precision_tbr": 0.9879,
+    "places": 13,
+    "transitions": 21,
+    "arcs": 46,
+    "taille_arbre": 32
+  },
+  "erreur_appel": ""
+}
