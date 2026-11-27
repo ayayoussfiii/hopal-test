@@ -1,4 +1,4 @@
-"""Tâche 1 – Nettoyage du journal des urgences.
+﻿"""Tâche 1 – Nettoyage du journal des urgences.
 
 Usage :
     python -m src.cleaning            # lit data/raw, écrit data/clean + outputs/
@@ -147,7 +147,8 @@ def clean(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         "Sans date, l'événement ne peut pas être placé dans la trace et on refuse d'inventer une heure. Les autres événements du séjour restent exploitables.",
         "suppression",
     )
-    df = df[~miss_ts]
+    cas_sans_date = df.loc[miss_ts, "sejour_id"].unique()
+    df = df[~df.sejour_id.isin(cas_sans_date)]
 
     # ---- 7. Ressource manquante -----------------------------------------------
     blank_res = df.ressource == ""
@@ -200,7 +201,8 @@ def clean(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         f"Chronologie impossible (soins après le départ, {what}). Garder l'événement ferait de lui la fin de trace et masquerait la vraie sortie ; perte négligeable.",
         "suppression",
     )
-    df = df[~after]
+    cas_apres = df.loc[after, "sejour_id"].unique()
+    df = df[~df.sejour_id.isin(cas_apres)]
 
     # ---- Journal final ----------------------------------------------------------
     df = df.sort_values(["sejour_id", "horodatage_dt", "_row"]).reset_index(drop=True)
@@ -293,3 +295,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
