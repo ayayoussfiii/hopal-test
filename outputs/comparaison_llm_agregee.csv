@@ -1,0 +1,7 @@
+;Fitness;Fitness;Précision;Précision;F-score;F-score;Erreurs totales;Erreurs totales
+;mean;std;mean;std;mean;std;mean;std
+Modèle;;;;;;;;
+Référence IMf 0.05;0.992;;1.0;;0.996;;0.0;
+Base : variante la plus fréquente;0.841;;1.0;;0.914;;0.0;
+Base : modèle « fleur »;1.0;;0.317;;0.482;;0.0;
+GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];0.994;;0.988;;0.991;;0.667;0.577

@@ -1,0 +1,48 @@
+{
+  "brut": {
+    "lignes": 13845,
+    "sejour_id_distincts": 2040,
+    "activites_distinctes": 24
+  },
+  "propre": {
+    "evenements": 13343,
+    "cas": 2000,
+    "activites": 12,
+    "variantes": 116,
+    "variantes_couvrant_80pct": 14,
+    "variante_la_plus_frequente_%": 16.5,
+    "periode": "2026-01-05 → 2026-02-06",
+    "duree_sejour_h": {
+      "moyenne": 3.55,
+      "mediane": 3.34,
+      "ecart_type": 1.8,
+      "min": 0.25,
+      "q25": 2.3,
+      "q75": 4.57,
+      "q95": 6.79,
+      "max": 16.11
+    },
+    "evenements_par_cas_moyen": 6.67,
+    "frequence_activites": {
+      "Enregistrement accueil": 1972,
+      "Tri IAO": 1968,
+      "Attente box": 1968,
+      "Consultation médicale": 1846,
+      "Réévaluation médicale": 1467,
+      "Sortie domicile": 1188,
+      "Biologie": 1088,
+      "Imagerie": 728,
+      "Hospitalisation": 599,
+      "Avis spécialiste": 335,
+      "Départ sans avis": 122,
+      "Transfert autre établissement": 62
+    },
+    "ccmu_par_cas": {
+      "1": 308,
+      "2": 906,
+      "3": 543,
+      "4": 204,
+      "5": 39
+    }
+  }
+}

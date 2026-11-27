@@ -1,0 +1,16 @@
+{
+  "algorithme": "Inductive Miner infrequent (IMf)",
+  "bruit": 0.05,
+  "arbre": "->( 'Enregistrement accueil', 'Tri IAO', 'Attente box', X( 'Départ sans avis', ->( 'Consultation médicale', X( tau, ->( X( tau, +( X( tau, 'Biologie' ), X( tau, 'Imagerie' ) ) ), X( tau, 'Avis spécialiste' ), 'Réévaluation médicale' ) ), X( 'Hospitalisation', 'Transfert autre établissement', 'Sortie domicile' ) ) ) )",
+  "metriques": {
+    "fitness": 0.9917,
+    "traces_conformes_%": 91.3,
+    "precision": 1.0,
+    "f_score": 0.9958,
+    "fitness_tbr": 0.9906,
+    "precision_tbr": 1.0,
+    "places": 13,
+    "transitions": 19,
+    "arcs": 40
+  }
+}
