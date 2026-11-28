@@ -9,6 +9,8 @@ outputs/anomalies.csv et outputs/anomalies.md.
 """
 from __future__ import annotations
 
+import sys
+
 import json
 from pathlib import Path
 
@@ -271,6 +273,7 @@ def to_markdown(anom: pd.DataFrame, stats: dict) -> str:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
     CLEAN.parent.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     raw = load_raw()
@@ -295,4 +298,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+
 

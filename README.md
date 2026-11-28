@@ -29,8 +29,8 @@ pm4py a besoin de **Graphviz** pour dessiner les réseaux : installer https://gr
 ```powershell
 python -m src.cleaning        # tâche 1 : écrit data/clean/urgences_clean.csv et outputs/anomalies.md
 python -m src.discovery       # tâche 2 : modèle de référence, figures, fitness, précision
-copy .env.example .env        # puis renseigner au moins deux clés API dans .env
-python -m src.run_llms        # (facultatif) interroge les LLM sans interface, 3 essais chacun
+copy .env.example .env        # puis renseigner GROQ_API_KEY dans .env (suffit pour GPT-OSS 20B et Qwen)
+python -m src.run_llms --models GPT-OSS Qwen   # (facultatif) interroge les 2 LLM sans interface, 3 essais chacun
 streamlit run app.py          # tâche 3 : application sur http://localhost:8501
 python -m pytest -q tests     # contrôles automatiques
 ```
@@ -41,8 +41,9 @@ Le journal nettoyé est versionné : l'application fonctionne même sans relance
 
 | Modèle | Famille | Taille | Accès |
 |---|---|---|---|
-| Gemini Flash (`GEMINI_API_KEY`) | Google, propriétaire | moyenne | API Google (offre gratuite) |
-| Llama 3.1 8B (`GROQ_API_KEY`, ou Ollama local sans clé) | Meta, open-weight | petite | Groq gratuit, ou local |
+| GPT-OSS 20B (`GROQ_API_KEY`) | OpenAI, open-weight | petite | Groq gratuit |
+| Qwen3.8 27B (`GROQ_API_KEY`) | Alibaba, open-weight | moyenne | Groq gratuit |
+| Gemini Flash (`GEMINI_API_KEY`, facultatif) | Google, propriétaire | moyenne | API Google, palier gratuit limité à 20 requêtes par jour (erreur 429 ensuite) |
 | Claude / GPT (facultatifs) | Anthropic / OpenAI | grande | clés payantes |
 
 Les noms de modèles évoluent : s'ils sont retirés par le fournisseur, les changer dans la barre latérale ou via `GEMINI_MODEL`, `LLAMA_MODEL`, `CLAUDE_MODEL`, `OPENAI_MODEL`.
