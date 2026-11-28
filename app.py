@@ -56,6 +56,20 @@ def ss(key, default):
     return st.session_state[key]
 
 
+def explain_error(msg) -> str:
+    m = str(msg)
+    if "429" in m:
+        return ("Quota du fournisseur atteint (erreur 429). Gemini : palier gratuit limité à 20 requêtes par jour. "
+                "Choisissez GPT-OSS 20B ou Qwen (via Groq), ou réessayez plus tard.\n\nDétail : " + m[:300])
+    if "404" in m or "model_not_found" in m:
+        return "Modèle introuvable chez le fournisseur : vérifiez l'identifiant du modèle dans la barre latérale.\n\nDétail : " + m[:300]
+    if "Clé API absente" in m or "401" in m:
+        return "Clé API absente ou invalide : la définir dans .env ou la coller dans la barre latérale.\n\nDétail : " + m[:300]
+    if "timed out" in m.lower():
+        return "Délai dépassé : le fournisseur n'a pas répondu à temps. Réessayez.\n\nDétail : " + m[:300]
+    return m
+
+
 # --------------------------------------------------------------------------- barre latérale
 st.sidebar.header("Journal")
 up = st.sidebar.file_uploader("Journal nettoyé (CSV « ; »)", type="csv")
@@ -73,17 +87,24 @@ noise = st.sidebar.slider("Référence : seuil de bruit de l'Inductive Miner (0 
 
 st.sidebar.header("LLM")
 llms = llm.default_llms()
-choice = st.sidebar.selectbox("Modèle", list(llms))
+names = list(llms)
+pref = next((i for i, n in enumerate(names) if "GPT-OSS" in n), None)
+if pref is None:
+    pref = next((i for i, n in enumerate(names) if llms[n].api_key()), 0)
+choice = st.sidebar.selectbox("Modèle", names, index=pref)
 cfg = llms[choice]
 cfg.model = st.sidebar.text_input("Identifiant du modèle (modifiable)", cfg.model)
 if cfg.base_url:
     cfg.base_url = st.sidebar.text_input("URL de l'API", cfg.base_url)
 st.sidebar.caption(f"Famille : {cfg.family}. {cfg.note}")
+if "Google" in cfg.family:
+    st.sidebar.warning("Gemini : palier gratuit limité à 20 requêtes par jour et par modèle (erreur 429 ensuite). "
+                       "Les résultats fournis utilisent GPT-OSS 20B et Qwen via Groq.")
 if cfg.key_env:
     has_key = bool(cfg.api_key())
     st.sidebar.write(("✅" if has_key else "⚠️") + f" variable `{cfg.key_env}` " + ("définie" if has_key else "absente"))
 key_in = st.sidebar.text_input("…ou coller une clé API (non enregistrée)", type="password")
-if key_in:
+if key_in and cfg.key_env:
     import os
     os.environ[cfg.key_env] = key_in
 top_v = st.sidebar.slider("Variantes données dans le prompt", 5, 40, 15)
@@ -95,6 +116,8 @@ temp = st.sidebar.slider("Température", 0.0, 1.0, 0.0, 0.1)
 mtime = Path(log_path).stat().st_mtime
 df, summ = get_log(str(log_path), mtime)
 st.title("Quel LLM construit le modèle de processus le plus fidèle au journal ?")
+st.caption("1. journal nettoyé et modèle de référence · 2. interroger un ou plusieurs LLM en direct · "
+           "3. tableau comparatif chiffré, avec les résultats enregistrés du run complet (3 essais par modèle).")
 
 st.header("1. Journal et modèle de référence")
 c = st.columns(6)
@@ -120,15 +143,28 @@ with st.expander(f"Prompt envoyé ({len(prompt)} caractères)"):
     st.text(prompt)
 
 results: dict = ss("results", {})
-if st.button(f"Interroger {cfg.model}", type="primary"):
-    with st.spinner(f"Appel de {cfg.model}…"):
-        g = llm.generate(cfg, df, prompt, max_retries=retries, temperature=temp)
-    key = f"{cfg.label} [{cfg.model}]"
+
+
+def run_one(c):
+    with st.spinner(f"Appel de {c.model}…"):
+        g = llm.generate(c, df, prompt, max_retries=retries, temperature=temp)
+    k = f"{c.label} [{c.model}]"
     if g.error:
-        st.error(g.error)
-    else:
-        results[key] = g
-        st.session_state["last"] = key
+        st.error(f"{c.label} : " + explain_error(g.error))
+        return False
+    results[k] = g
+    st.session_state["last"] = k
+    return True
+
+
+if st.button(f"Interroger {cfg.model}", type="primary"):
+    run_one(cfg)
+
+groq_default = [n for n in names if llms[n].key_env == "GROQ_API_KEY" and llms[n].api_key()]
+multi = st.multiselect("…ou interroger plusieurs modèles à la suite", names, default=groq_default)
+if st.button("Interroger les modèles sélectionnés") and multi:
+    for n in multi:
+        run_one(llms[n])
 
 last = st.session_state.get("last")
 if last in results:
@@ -178,7 +214,19 @@ for key, g in results.items():
 table = pd.DataFrame(rows)
 st.dataframe(table, hide_index=True)
 if len(table) > 1:
-    st.bar_chart(table.set_index("Modèle")[["Fitness", "Précision", "F-score"]])
+    chart_df = table.set_index("Modèle")[["Fitness", "Précision", "F-score"]]
+    try:
+        st.bar_chart(chart_df, stack=False)
+    except TypeError:
+        st.bar_chart(chart_df)
 st.download_button("Télécharger le tableau (CSV)", table.to_csv(index=False, sep=";").encode("utf-8"), "comparaison.csv")
+saved = Path(__file__).parent / "outputs" / "comparaison_llm_agregee.csv"
+if saved.exists():
+    st.subheader("Résultats enregistrés du run complet (python -m src.run_llms, moyenne et écart-type sur 3 essais)")
+    try:
+        st.dataframe(pd.read_csv(saved, sep=";", header=[0, 1], index_col=0, encoding="utf-8"))
+    except Exception:
+        st.text(saved.read_text(encoding="utf-8"))
 st.caption("Fitness et précision : alignements pm4py sur le journal nettoyé. Erreurs = erreurs de format + activités inventées + activités manquantes. "
            "Les lignes « Base » sont deux modèles triviaux, sans LLM, pour situer les résultats.")
+
