@@ -4,5 +4,6 @@ Modèle;;;;;;;;
 Référence IMf 0.05;1.0;;1.0;;1.0;;0.0;
 Base : variante la plus fréquente;0.846;;1.0;;0.917;;0.0;
 Base : modèle « fleur »;1.0;;0.207;;0.343;;0.0;
-GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];0.987;0.006;0.929;0.061;0.957;0.029;0.0;0.0
-Qwen (Alibaba, open-weight, moyen) [qwen/qwen3.8-27b];0.969;0.034;0.782;0.097;0.863;0.062;0.333;0.577
+Gemini Flash (Google, propriétaire, taille moyenne) [gemini-3.8-flash];1.0;0.0;1.0;0.0;1.0;0.0;0.0;0.0
+GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];0.983;0.011;0.978;0.038;0.98;0.024;0.0;0.0
+Qwen (Alibaba, open-weight, moyen) [qwen/qwen3.8-27b];0.965;0.06;0.717;0.017;0.822;0.031;0.0;0.0
