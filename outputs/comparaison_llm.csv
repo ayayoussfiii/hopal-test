@@ -1,7 +1,10 @@
 Modèle;Essai;Valide;Erreurs totales;Fitness;Précision;F-score;Tentatives;Erreurs de format (avant réparation);Activités inventées;Activités manquantes;Latence (s);Tokens sortie;Traces conformes (%);Taille (nœuds)
-Référence IMf 0.05;0;True;0;0.9917;1.0;0.9958;;;;;;;;
-Base : variante la plus fréquente;0;True;0;0.8409;1.0;0.9136;;;;;;;;
-Base : modèle « fleur »;0;True;0;0.9998;0.3173;0.4817;;;;;;;;
-GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];1;True;0;0.9938;0.9879;0.9908;2.0;1.0;0.0;0.0;14.6;11884.0;94.0;32.0
-GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];2;False;1;;;;3.0;3.0;0.0;0.0;14.4;11036.0;;
-GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];3;False;1;;;;3.0;3.0;0.0;0.0;12.8;5335.0;;
+Référence IMf 0.05;0;True;0;0.9997;0.9999;0.9998;;;;;;;;
+Base : variante la plus fréquente;0;True;0;0.8462;1.0;0.9167;;;;;;;;
+Base : modèle « fleur »;0;True;0;0.9998;0.2067;0.3426;;;;;;;;
+GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];1;True;0;0.9875;0.9;0.9417;1.0;0.0;0.0;0.0;4.7;3786.0;92.6;23.0
+GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];2;True;0;0.9936;0.8879;0.9378;2.0;1.0;0.0;0.0;10.8;7976.0;92.6;28.0
+GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];3;True;0;0.9807;0.9999;0.9902;1.0;0.0;0.0;0.0;2.9;1760.0;79.3;23.0
+Qwen (Alibaba, open-weight, moyen) [qwen/qwen3.8-27b];1;True;0;0.9999;0.7359;0.8478;1.0;0.0;0.0;0.0;1.6;432.0;100.0;24.0
+Qwen (Alibaba, open-weight, moyen) [qwen/qwen3.8-27b];2;True;0;0.9744;0.8928;0.9318;1.0;0.0;0.0;0.0;1.9;473.0;73.1;26.0
+Qwen (Alibaba, open-weight, moyen) [qwen/qwen3.8-27b];3;True;1;0.932;0.7165;0.8102;1.0;0.0;0.0;1.0;1.7;463.0;27.0;26.0
