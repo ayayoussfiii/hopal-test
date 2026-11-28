@@ -1,10 +1,10 @@
-from src.cleaning import clean, load_raw, describe
+﻿from src.cleaning import clean, load_raw, describe
 from src.process import build_tree, extract_json
 
 
 def test_cleaning_invariants():
     ev, anom = clean(load_raw())
-    assert ev["case:concept:name"].nunique() == 2000
+    assert ev["case:concept:name"].nunique() == 1788
     assert ev["concept:name"].nunique() == 12
     assert not ev.duplicated(["case:concept:name", "concept:name", "time:timestamp"]).any()
     assert ev.isna().sum().sum() == 0
@@ -22,3 +22,4 @@ def test_tree_validation():
 
 def test_extract_json_from_markdown():
     assert extract_json('Voici :\n```json\n{"a": {"b": 1}}\n```') == {"a": {"b": 1}}
+

@@ -1,4 +1,4 @@
-"""Tâche 3 – Interrogation des LLM et construction du modèle.
+﻿"""Tâche 3 – Interrogation des LLM et construction du modèle.
 
 Fournisseurs pris en charge (HTTP direct, sans SDK) :
   - "openai"    : API compatible OpenAI (OpenAI, Groq, Mistral, OpenRouter, Ollama local…)
@@ -48,10 +48,10 @@ def default_llms() -> dict[str, LLMConfig]:
         ),
         LLMConfig(
             "GPT-OSS 20B (OpenAI, open-weight, petit)", "openai",
-            os.environ.get("LLAMA_MODEL", "openai/gpt-oss-20b"),
+            os.environ.get("QWEN_MODEL", "openai/gpt-oss-20b"),
             base_url=os.environ.get("LLAMA_BASE_URL", "https://api.groq.com/openai/v1"),
             key_env="GROQ_API_KEY", family="OpenAI gpt-oss",
-            note="Via Groq (gratuit). En local : LLAMA_BASE_URL=http://localhost:11434/v1, LLAMA_MODEL=llama3.1:8b, pas de clé.",
+            note="Via Groq (gratuit). En local : LLAMA_BASE_URL=http://localhost:11434/v1, QWEN_MODEL=llama3.1:8b, pas de clé.",
         ),
         LLMConfig(
             "Claude Sonnet (Anthropic, propriétaire, grand)", "anthropic",
@@ -65,6 +65,13 @@ def default_llms() -> dict[str, LLMConfig]:
             family="OpenAI GPT", note="Optionnel.",
         ),
     ]
+    cfgs.append(LLMConfig(
+        "Qwen (Alibaba, open-weight, moyen)", "openai",
+        os.environ.get("QWEN_MODEL", "qwen/qwen3.8-27b"),
+        base_url="https://api.groq.com/openai/v1",
+        key_env="GROQ_API_KEY", family="Alibaba Qwen",
+        note="Via Groq. Famille et taille differentes de GPT-OSS 20B.",
+    ))
     return {c.label: c for c in cfgs}
 
 
@@ -75,7 +82,7 @@ class LLMError(RuntimeError):
         self.status = status
 
 
-def _chat_once(cfg: LLMConfig, messages: list[dict], temperature: float = 0.0, max_tokens: int = 6000, timeout: int = 120) -> dict:
+def _chat_once(cfg: LLMConfig, messages: list[dict], temperature: float = 0.0, max_tokens: int = 6000, timeout: int = 600) -> dict:
     """Envoie une conversation [{'role','content'}] (+ éventuel message 'system'), retourne texte et usage."""
     key = cfg.api_key()
     if cfg.key_env and not key and not (cfg.provider == "openai" and "localhost" in cfg.base_url):
@@ -141,7 +148,7 @@ RETRY_STATUS = {429, 500, 502, 503, 504}
 RETRY_WAITS = (5, 15, 30, 60)
 
 
-def chat(cfg: LLMConfig, messages: list[dict], temperature: float = 0.0, max_tokens: int = 6000, timeout: int = 120) -> dict:
+def chat(cfg: LLMConfig, messages: list[dict], temperature: float = 0.0, max_tokens: int = 6000, timeout: int = 600) -> dict:
     """Comme _chat_once, avec reessais automatiques sur les erreurs temporaires (429, 5xx)."""
     for attente in (*RETRY_WAITS, None):
         try:
@@ -330,3 +337,4 @@ def evaluate_spec(df: pd.DataFrame, spec: dict) -> tuple[ModelCheck, dict]:
     m = evaluate_model(df, net, im, fm)
     m["taille_arbre"] = tree_size(chk.tree)
     return chk, m
+
