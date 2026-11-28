@@ -113,3 +113,4 @@ Commandes, dans l'ordre :
     streamlit run app.py
 
 Renseigner `GROQ_API_KEY` dans `.env` (ou coller une clé dans la barre latérale de l'interface, elle n'est pas enregistrée). Les résultats déjà obtenus sont fournis dans `outputs/` et `reponses_llm/`.
+- Avec une limite de 6 000 tokens en sortie, GPT-OSS 20B peut produire une réponse tronquée (raisonnement long) : un essai à température 0 a échoué dans l'interface. Une limite plus haute ou un effort de raisonnement réduit seraient à tester.
