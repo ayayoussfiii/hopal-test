@@ -1,4 +1,4 @@
-"""Application Streamlit – comparaison de LLM pour la découverte de modèles de processus.
+﻿"""Application Streamlit – comparaison de LLM pour la découverte de modèles de processus.
 
 Lancer :  streamlit run app.py
 """
@@ -110,7 +110,7 @@ if key_in and cfg.key_env:
 top_v = st.sidebar.slider("Variantes données dans le prompt", 5, 40, 15)
 with_dfg = st.sidebar.checkbox("Inclure les relations « suivi direct »", True)
 retries = st.sidebar.slider("Corrections automatiques (renvoi de l'erreur au LLM)", 0, 4, 2)
-temp = st.sidebar.slider("Température", 0.0, 1.0, 0.0, 0.1)
+temp = st.sidebar.slider("Température", 0.0, 1.0, 0.7, 0.1)
 
 # --------------------------------------------------------------------------- 1. journal + référence
 mtime = Path(log_path).stat().st_mtime
@@ -229,4 +229,5 @@ if saved.exists():
         st.text(saved.read_text(encoding="utf-8"))
 st.caption("Fitness et précision : alignements pm4py sur le journal nettoyé. Erreurs = erreurs de format + activités inventées + activités manquantes. "
            "Les lignes « Base » sont deux modèles triviaux, sans LLM, pour situer les résultats.")
+
 

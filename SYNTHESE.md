@@ -1,6 +1,14 @@
-﻿# Synthèse – Épreuve de sélection HOPAL
+# Synthèse – Épreuve de sélection HOPAL
 
 Dépôt : code des tâches 1 et 2 (`src/cleaning.py`, `src/discovery.py`), application (`app.py`), appels aux LLM (`src/llm.py`, `src/run_llms.py`), réponses brutes dans `reponses_llm/`, résultats dans `outputs/`.
+
+## Résumé
+
+- **Journal** : 13 845 lignes brutes → **12 049 événements, 1 788 cas, 34 variantes, 12 activités** après nettoyage (les séjours incohérents sont supprimés en entier). Durée de séjour : médiane 3,3 h.
+- **Référence** : Inductive Miner infréquent (bruit 0,05), fitness **0,9997**, précision **0,9999**, 13 places et 18 transitions.
+- **3 LLM comparés** (3 familles, 3 tailles) : Gemini Flash (F-score 0,9998, identique à la référence), GPT-OSS 20B (0,980), Qwen3.8 27B (0,822). Les trois battent nettement les deux modèles de base.
+- **Application Streamlit** : charge le journal, affiche la référence et ses mesures, interroge un ou plusieurs LLM en direct, et compare tout dans un tableau et un graphique. Elle fonctionne avec une seule clé (Groq).
+- **Reproductibilité** : README pas à pas, 3 tests automatiques, `.env.example`, et réponses brutes de chaque LLM dans `reponses_llm/`.
 
 ## Tâche 1 – Nettoyage du journal
 
@@ -66,15 +74,15 @@ Algorithme : Inductive Miner infréquent (IMf), seuil de bruit 0,05. Le modèle 
 
 Le Inductive Miner non filtré (IM) donne une fitness de 1,0 mais une précision de 0,952 ; IMf avec bruit 0,05 est retenu car il offre un meilleur compromis (comparaison dans `outputs/reference_comparaison_bruit.csv`).
 
-## Tâche 3 – Comparaison de deux LLM
+## Tâche 3 – Comparaison de trois LLM
 
 ### Choix des modèles
-- **GPT-OSS 20B** (OpenAI, open-weight, petit) et **Qwen3.8 27B** (Alibaba, open-weight, moyen) : deux familles et deux tailles différentes.
-- Les deux sont interrogés par la même API (Groq), avec le même prompt et les mêmes paramètres : les conditions sont identiques, gratuites et reproductibles.
-- Gemini était prévu mais n'a pas pu être relancé sur le journal nettoyé : le quota gratuit (20 requêtes par jour et par modèle) était épuisé (erreur HTTP 429). Ses anciennes réponses portent sur l'ancien journal (2 000 cas) et ne sont pas comparables. Claude et GPT n'ont pas été évalués (pas de clé).
+- **Gemini Flash** (`gemini-3.8-flash`, Google, propriétaire, taille moyenne), **GPT-OSS 20B** (OpenAI, open-weight, petit) et **Qwen3.8 27B** (Alibaba, open-weight, moyen) : trois familles et trois tailles différentes, avec un modèle propriétaire et deux open-weight.
+- GPT-OSS et Qwen passent par l'API Groq, Gemini par l'API Google AI Studio. Même prompt, mêmes paramètres, mêmes mesures pour les trois : comparaison dans des conditions identiques et reproductibles.
+- Gemini est la famille évaluée dans l'article de Kourani et al. ; son palier gratuit est limité à 20 requêtes par jour et par modèle (erreur 429 au-delà), d'où le choix de GPT-OSS comme modèle par défaut dans l'interface. Claude et GPT n'ont pas été évalués (pas de clé).
 
 ### Protocole
-Chaque LLM reçoit un prompt construit à partir des variantes les plus fréquentes et des relations de suivi direct, et renvoie un modèle de processus. Ce modèle est évalué avec pm4py (fitness et précision par alignements), avec corrections automatiques en cas d'erreur. 3 essais par modèle : le premier à température 0, les suivants à 0,7. Les réponses brutes sont dans `reponses_llm/`, les mesures dans `outputs/comparaison_llm.csv` et `outputs/comparaison_llm_agregee.csv`.
+Journal nettoyé : 12 049 événements, 1 788 cas, 34 variantes. Chaque LLM reçoit un prompt construit à partir des variantes les plus fréquentes et des relations de suivi direct, et renvoie un modèle de processus (arbre JSON converti en réseau de Petri). Le modèle est évalué avec pm4py (fitness et précision par alignements), avec jusqu'à 2 corrections automatiques en cas d'erreur de format. 3 essais par modèle : le premier à température 0, les suivants à 0,7. Réponses brutes dans `reponses_llm/`, mesures dans `outputs/comparaison_llm.csv` et `outputs/comparaison_llm_agregee.csv`.
 
 ### Résultats (moyenne ± écart-type sur 3 essais)
 
@@ -83,22 +91,30 @@ Chaque LLM reçoit un prompt construit à partir des variantes les plus fréquen
 | Référence (IMf, bruit 0,05) | 0,9997 | 0,9999 | 0,9998 | 0 |
 | Base : variante la plus fréquente | 0,846 | 1,000 | 0,917 | 0 |
 | Base : modèle « fleur » | 1,000 | 0,207 | 0,343 | 0 |
-| GPT-OSS 20B | 0,987 ± 0,006 | 0,929 ± 0,061 | 0,957 ± 0,029 | 0 |
-| Qwen3.8 27B | 0,969 ± 0,034 | 0,782 ± 0,097 | 0,863 ± 0,062 | 0,33 ± 0,58 |
+| Gemini Flash | 0,9997 ± 0,000 | 0,9999 ± 0,000 | 0,9998 ± 0,000 | 0 |
+| GPT-OSS 20B | 0,983 ± 0,011 | 0,978 ± 0,038 | 0,980 ± 0,024 | 0 |
+| Qwen3.8 27B | 0,965 ± 0,060 | 0,717 ± 0,017 | 0,822 ± 0,031 | 0 |
 
 ### Analyse
-- **GPT-OSS 20B construit le modèle le plus fidèle au journal** : meilleur F-score (0,957 contre 0,863), aucune erreur, dispersion plus faible.
-- L'écart vient surtout de la précision. Qwen rejoue presque tout le journal (fitness jusqu'à 0,9999 sur l'essai 1) mais produit des modèles trop permissifs, qui acceptent des comportements jamais observés. Les deux modèles montrent cette tendance, Qwen plus nettement.
-- La taille ne détermine pas le résultat : le modèle le plus gros (27B) fait moins bien que le plus petit (20B).
-- Aucun LLM n'atteint la référence (F-score 0,9998), mais tous deux sont nettement meilleurs que les deux bases, chacune faible sur un axe (fitness pour la variante unique, précision pour le modèle « fleur »).
-- Qwen a eu une erreur sur l'essai 3 ; une mesure a tout de même été obtenue.
+- **Gemini Flash obtient le meilleur résultat** : ses 3 essais donnent exactement les mesures de la référence (fitness 0,9997, précision 0,9999, F-score 0,9998, 99,7 % de traces conformes) : son modèle a le même comportement que la référence, avec une variabilité nulle.
+- **GPT-OSS 20B est proche** (F-score 0,980) malgré sa petite taille, mais plus variable, surtout sur la précision (± 0,038).
+- **Qwen3.8 27B est le plus faible** : fitness correcte (0,965) mais précision de 0,717. Ses modèles sont trop permissifs et acceptent des comportements jamais observés dans le journal.
+- La taille ne détermine pas le résultat : Qwen (27B) fait moins bien que GPT-OSS (20B). Sur ces trois modèles, le propriétaire devance les deux open-weight, ce qui ne permet pas de généraliser.
+- Les trois LLM sont nettement meilleurs que les deux bases, chacune faible sur un axe (fitness pour la variante unique, précision pour le modèle « fleur »).
 
 ### Limites
-- Seulement 3 essais : les écarts-types sont élevés, surtout sur la précision (un run précédent de GPT-OSS avait donné 0,853 ± 0,191), donc le classement est indicatif et non établi statistiquement.
-- Les fitness des deux modèles se recoupent ; la différence est plus nette sur la précision.
+- Seulement 3 essais par modèle et un seul prompt : le classement est indicatif. Deux runs complets successifs ont donné des moyennes différentes (GPT-OSS : F-score 0,957 puis 0,980 ; Qwen : 0,863 puis 0,822), ce qui illustre la variabilité à température 0,7.
+- Un écart-type nul (Gemini) sur 3 essais ne prouve pas la stabilité à long terme.
 - La référence IMf est un point de comparaison, pas une vérité terrain.
-- Un seul prompt testé ; d'autres stratégies de prompting pourraient changer le classement.
-- Gemini, Claude et GPT n'ont pas pu être évalués (quota ou absence de clé).
+- Avec une limite de 6 000 tokens en sortie, GPT-OSS 20B peut produire une réponse tronquée (raisonnement long) : à température 0, un essai a échoué dans l'interface, qui utilise donc 0,7 par défaut. Une limite plus haute ou un effort de raisonnement réduit seraient à tester.
+- Le quota gratuit de Gemini (20 requêtes par jour) peut bloquer une relance (erreur 429) ; les réponses déjà obtenues sont conservées dans `reponses_llm/`.
+
+## Pistes d'amélioration
+
+- Réduire l'effort de raisonnement de GPT-OSS ou relever la limite de tokens, pour éviter les réponses tronquées et les corrections automatiques.
+- Plus d'essais par modèle (10 ou plus) avec intervalles de confiance, et plusieurs variantes de prompt.
+- Ajouter d'autres modèles (GPT-OSS 120B, Claude, GPT) ou un modèle local via Ollama, sans clé ni quota (le code accepte déjà une URL locale).
+- Tester sur un journal plus bruité et comparer à un processus de référence connu.
 
 ## Application et exécution
 
@@ -113,4 +129,3 @@ Commandes, dans l'ordre :
     streamlit run app.py
 
 Renseigner `GROQ_API_KEY` dans `.env` (ou coller une clé dans la barre latérale de l'interface, elle n'est pas enregistrée). Les résultats déjà obtenus sont fournis dans `outputs/` et `reponses_llm/`.
-- Avec une limite de 6 000 tokens en sortie, GPT-OSS 20B peut produire une réponse tronquée (raisonnement long) : un essai à température 0 a échoué dans l'interface. Une limite plus haute ou un effort de raisonnement réduit seraient à tester.

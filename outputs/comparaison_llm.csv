@@ -2,9 +2,12 @@ Modèle;Essai;Valide;Erreurs totales;Fitness;Précision;F-score;Tentatives;Erreu
 Référence IMf 0.05;0;True;0;0.9997;0.9999;0.9998;;;;;;;;
 Base : variante la plus fréquente;0;True;0;0.8462;1.0;0.9167;;;;;;;;
 Base : modèle « fleur »;0;True;0;0.9998;0.2067;0.3426;;;;;;;;
-GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];1;True;0;0.9875;0.9;0.9417;1.0;0.0;0.0;0.0;4.7;3786.0;92.6;23.0
-GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];2;True;0;0.9936;0.8879;0.9378;2.0;1.0;0.0;0.0;10.8;7976.0;92.6;28.0
-GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];3;True;0;0.9807;0.9999;0.9902;1.0;0.0;0.0;0.0;2.9;1760.0;79.3;23.0
-Qwen (Alibaba, open-weight, moyen) [qwen/qwen3.8-27b];1;True;0;0.9999;0.7359;0.8478;1.0;0.0;0.0;0.0;1.6;432.0;100.0;24.0
-Qwen (Alibaba, open-weight, moyen) [qwen/qwen3.8-27b];2;True;0;0.9744;0.8928;0.9318;1.0;0.0;0.0;0.0;1.9;473.0;73.1;26.0
-Qwen (Alibaba, open-weight, moyen) [qwen/qwen3.8-27b];3;True;1;0.932;0.7165;0.8102;1.0;0.0;0.0;1.0;1.7;463.0;27.0;26.0
+Gemini Flash (Google, propriétaire, taille moyenne) [gemini-3.8-flash];1;True;0;0.9997;0.9999;0.9998;1.0;0.0;0.0;0.0;195.7;403.0;99.7;26.0
+Gemini Flash (Google, propriétaire, taille moyenne) [gemini-3.8-flash];2;True;0;0.9997;0.9999;0.9998;1.0;0.0;0.0;0.0;151.8;403.0;99.7;26.0
+Gemini Flash (Google, propriétaire, taille moyenne) [gemini-3.8-flash];3;True;0;0.9997;0.9999;0.9998;1.0;0.0;0.0;0.0;111.0;160.0;99.7;26.0
+GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];1;True;0;0.9733;0.9339;0.9532;3.0;2.0;0.0;0.0;17.5;13535.0;72.7;21.0
+GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];2;True;0;0.9954;1.0;0.9977;3.0;2.0;0.0;0.0;20.9;14991.0;95.6;29.0
+GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];3;True;0;0.9807;0.9999;0.9902;2.0;1.0;0.0;0.0;6.6;4090.0;79.3;23.0
+Qwen (Alibaba, open-weight, moyen) [qwen/qwen3.8-27b];1;True;0;0.9999;0.7359;0.8478;1.0;0.0;0.0;0.0;2.0;432.0;100.0;24.0
+Qwen (Alibaba, open-weight, moyen) [qwen/qwen3.8-27b];2;True;0;0.8958;0.7024;0.7874;1.0;0.0;0.0;0.0;2.0;589.0;6.6;32.0
+Qwen (Alibaba, open-weight, moyen) [qwen/qwen3.8-27b];3;True;0;0.9999;0.7125;0.8321;1.0;0.0;0.0;0.0;2.2;528.0;100.0;29.0
