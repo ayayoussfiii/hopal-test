@@ -48,7 +48,7 @@ def main() -> None:
     t = pd.DataFrame(rows)
     (ROOT / "outputs").mkdir(exist_ok=True)
     t.to_csv(ROOT / "outputs" / "comparaison_llm.csv", index=False, sep=";")
-    agg = t.groupby("Modèle", sort=False)[["Fitness", "Précision", "F-score", "Erreurs totales"]].agg(["mean", "std"]).round(3)
+    agg = t.groupby("Modèle", sort=False)[["Fitness", "Précision", "F-score", "Erreurs totales"]].agg(["mean", "std"]).round(4)
     agg.to_csv(ROOT / "outputs" / "comparaison_llm_agregee.csv", sep=";")
     print(agg.to_string())
 

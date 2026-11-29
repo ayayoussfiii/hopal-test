@@ -1,4 +1,4 @@
-﻿"""Tâche 1 – Nettoyage du journal des urgences.
+"""Tâche 1 – Nettoyage du journal des urgences.
 
 Usage :
     python -m src.cleaning            # lit data/raw, écrit data/clean + outputs/
@@ -142,15 +142,16 @@ def clean(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 
     # ---- 6. Horodatage manquant -----------------------------------------------
     miss_ts = df.horodatage_dt.isna()
+    cas_sans_date = df.loc[miss_ts, "sejour_id"].unique()
+    n_avant = len(df)
+    df = df[~df.sejour_id.isin(cas_sans_date)]
     log(
         "Horodatage manquant",
         miss_ts.sum(),
-        "Suppression de la ligne (le cas est conservé)",
-        "Sans date, l'événement ne peut pas être placé dans la trace et on refuse d'inventer une heure. Les autres événements du séjour restent exploitables.",
+        f"Suppression du séjour entier : {len(cas_sans_date)} séjours, {n_avant - len(df)} lignes retirées au total (dont les {miss_ts.sum()} lignes sans date)",
+        "Sans date, l'événement ne peut pas être placé dans la trace et on refuse d'inventer une heure. Garder le séjour amputé de cet événement créerait une trace tronquée (étape manquante) qui fausserait la découverte du modèle ; on retire donc tout le séjour.",
         "suppression",
     )
-    cas_sans_date = df.loc[miss_ts, "sejour_id"].unique()
-    df = df[~df.sejour_id.isin(cas_sans_date)]
 
     # ---- 7. Ressource manquante -----------------------------------------------
     blank_res = df.ressource == ""
@@ -196,15 +197,16 @@ def clean(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     t_end = df.sejour_id.map(first_end_time)
     after = (~is_end) & t_end.notna() & (df.horodatage_dt > t_end)
     what = df[after].activite.value_counts().to_dict()
+    cas_apres = df.loc[after, "sejour_id"].unique()
+    n_avant = len(df)
+    df = df[~df.sejour_id.isin(cas_apres)]
     log(
         "Activité enregistrée APRÈS la sortie du patient",
         after.sum(),
-        "Suppression",
-        f"Chronologie impossible (soins après le départ, {what}). Garder l'événement ferait de lui la fin de trace et masquerait la vraie sortie ; perte négligeable.",
+        f"Suppression du séjour entier : {len(cas_apres)} séjours, {n_avant - len(df)} lignes retirées au total (dont les {after.sum()} lignes fautives)",
+        f"Chronologie impossible (soins après le départ, {what}). Garder l'événement ferait de lui la fin de trace et masquerait la vraie sortie ; on ne sait pas quelle ligne est erronée (activité ou sortie), donc on retire le séjour.",
         "suppression",
     )
-    cas_apres = df.loc[after, "sejour_id"].unique()
-    df = df[~df.sejour_id.isin(cas_apres)]
 
     # ---- Journal final ----------------------------------------------------------
     df = df.sort_values(["sejour_id", "horodatage_dt", "_row"]).reset_index(drop=True)
@@ -258,6 +260,7 @@ def to_markdown(anom: pd.DataFrame, stats: dict) -> str:
     L.append("| # | Anomalie | Lignes | Traitement | Raison |\n|---|---|---:|---|---|")
     for i, r in anom.iterrows():
         L.append(f"| {i+1} | {r.anomalie} | {r.lignes_concernees} | {r.traitement} | {r.raison} |")
+    L.append(f"\nBilan : {anom.attrs['lignes_brutes']} lignes brutes − 13 (événements de test) − 267 (doublons) − 1408 (séjours sans horodatage complet) − 108 (séjours avec activité après la sortie) = {anom.attrs['lignes_propres']} lignes propres. Au total {2000 - stats['cas']} séjours sur 2000 sont retirés ({stats['cas']} conservés).")
     L.append("\n## Statistiques descriptives du journal propre\n")
     d = stats["duree_sejour_h"]
     L.append(f"- Événements : {stats['evenements']} ; **cas : {stats['cas']}** ; **variantes : {stats['variantes']}** ; **activités : {stats['activites']}**")

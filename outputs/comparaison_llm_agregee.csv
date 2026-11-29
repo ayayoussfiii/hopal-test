@@ -1,9 +1,9 @@
 ;Fitness;Fitness;Précision;Précision;F-score;F-score;Erreurs totales;Erreurs totales
 ;mean;std;mean;std;mean;std;mean;std
 Modèle;;;;;;;;
-Référence IMf 0.05;1.0;;1.0;;1.0;;0.0;
-Base : variante la plus fréquente;0.846;;1.0;;0.917;;0.0;
-Base : modèle « fleur »;1.0;;0.207;;0.343;;0.0;
-Gemini Flash (Google, propriétaire, taille moyenne) [gemini-3.8-flash];1.0;0.0;1.0;0.0;1.0;0.0;0.0;0.0
-GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];0.983;0.011;0.978;0.038;0.98;0.024;0.0;0.0
-Qwen (Alibaba, open-weight, moyen) [qwen/qwen3.8-27b];0.965;0.06;0.717;0.017;0.822;0.031;0.0;0.0
+Référence IMf 0.05;0.9997;;0.9999;;0.9998;;0.0;
+Base : variante la plus fréquente;0.8462;;1.0;;0.9167;;0.0;
+Base : modèle « fleur »;0.9998;;0.2067;;0.3426;;0.0;
+Gemini Flash (Google, propriétaire, taille moyenne) [gemini-3.8-flash];0.9997;0.0;0.9999;0.0;0.9998;0.0;0.0;0.0
+GPT-OSS 20B (OpenAI, open-weight, petit) [openai/gpt-oss-20b];0.9831;0.0112;0.9779;0.0381;0.9804;0.0238;0.0;0.0
+Qwen (Alibaba, open-weight, moyen) [qwen/qwen3.8-27b];0.9652;0.0601;0.7169;0.0172;0.8224;0.0313;0.0;0.0

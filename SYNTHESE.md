@@ -4,7 +4,7 @@ Dépôt : code des tâches 1 et 2 (`src/cleaning.py`, `src/discovery.py`), appli
 
 ## Résumé
 
-- **Journal** : 13 845 lignes brutes → **12 049 événements, 1 788 cas, 34 variantes, 12 activités** après nettoyage (les séjours incohérents sont supprimés en entier). Durée de séjour : médiane 3,3 h.
+- **Journal** : 13 845 lignes brutes → **12 049 événements, 1 788 cas, 34 variantes, 12 activités** après nettoyage (212 séjours sur 2 000 retirés en entier, voir ci-dessous). Durée de séjour : médiane 3,3 h.
 - **Référence** : Inductive Miner infréquent (bruit 0,05), fitness **0,9997**, précision **0,9999**, 13 places et 18 transitions.
 - **3 LLM comparés** (3 familles, 3 tailles) : Gemini Flash (F-score 0,9998, identique à la référence), GPT-OSS 20B (0,980), Qwen3.8 27B (0,822). Les trois battent nettement les deux modèles de base.
 - **Application Streamlit** : charge le journal, affiche la référence et ses mesures, interroge un ou plusieurs LLM en direct, et compare tout dans un tableau et un graphique. Elle fonctionne avec une seule clé (Groq).
@@ -14,7 +14,7 @@ Dépôt : code des tâches 1 et 2 (`src/cleaning.py`, `src/discovery.py`), appli
 
 Le journal brut compte 13 845 lignes. Après nettoyage, il reste **12 049 événements** répartis en **1 788 cas**, **34 variantes** et **12 activités** (6,74 événements par cas en moyenne ; 11 variantes couvrent 80 % des cas, la plus fréquente en couvre 18,1 %). Répartition de la gravité au tri (CCMU) par cas : 1 : 279, 2 : 811, 3 : 486, 4 : 180, 5 : 32.
 
-Principe retenu : les anomalies de forme (casse, accents, abréviations, synonymes) sont corrigées par une table de correspondance ; les séjours dont une ligne n'a pas d'horodatage ou comporte une activité après la sortie sont **supprimés en entier**, pour ne pas conserver de traces tronquées ou incohérentes qui fausseraient la découverte de processus. Le détail, anomalie par anomalie (nombre de lignes, traitement, raison), est donné ci-dessous.
+Principe retenu : les anomalies de forme (casse, accents, abréviations, synonymes) sont corrigées par une table de correspondance ; les séjours dont une ligne n'a pas d'horodatage (198 séjours, 206 lignes sans date) ou comporte une activité après la sortie (14 séjours) sont **supprimés en entier** : 212 séjours sur 2 000 (10,6 %), soit 1 516 lignes, pour ne pas conserver de traces tronquées ou incohérentes qui fausseraient la découverte de processus. Bilan des lignes : 13 845 − 13 (événements de test) − 267 (doublons) − 1 408 − 108 = 12 049. Ce choix est prudent mais retire une part non négligeable des données ; il est mentionné comme limite. Le détail, anomalie par anomalie (nombre de lignes, traitement, raison), est donné ci-dessous.
 
 # Tâche 1 – Anomalies détectées et traitement
 
@@ -82,18 +82,20 @@ Le Inductive Miner non filtré (IM) donne une fitness de 1,0 mais une précision
 - Gemini est la famille évaluée dans l'article de Kourani et al. ; son palier gratuit est limité à 20 requêtes par jour et par modèle (erreur 429 au-delà), d'où le choix de GPT-OSS comme modèle par défaut dans l'interface. Claude et GPT n'ont pas été évalués (pas de clé).
 
 ### Protocole
-Journal nettoyé : 12 049 événements, 1 788 cas, 34 variantes. Chaque LLM reçoit un prompt construit à partir des variantes les plus fréquentes et des relations de suivi direct, et renvoie un modèle de processus (arbre JSON converti en réseau de Petri). Le modèle est évalué avec pm4py (fitness et précision par alignements), avec jusqu'à 2 corrections automatiques en cas d'erreur de format. 3 essais par modèle : le premier à température 0, les suivants à 0,7. Réponses brutes dans `reponses_llm/`, mesures dans `outputs/comparaison_llm.csv` et `outputs/comparaison_llm_agregee.csv`.
+Journal nettoyé : 12 049 événements, 1 788 cas, 34 variantes. Chaque LLM reçoit un prompt construit à partir des variantes les plus fréquentes et des relations de suivi direct, et renvoie un modèle de processus (arbre JSON converti en réseau de Petri). Le modèle est évalué avec pm4py (fitness et précision par alignements), avec jusqu'à 2 corrections automatiques en cas d'erreur de format. 3 essais par modèle : le premier à température 0, les suivants à 0,7. Réponses brutes des 9 essais retenus dans `reponses_llm/` (les essais de mise au point précédents sont rangés dans `reponses_llm/archive_*`), mesures dans `outputs/comparaison_llm.csv` et `outputs/comparaison_llm_agregee.csv`.
 
 ### Résultats (moyenne ± écart-type sur 3 essais)
 
-| Modèle | Fitness | Précision | F-score | Erreurs |
+| Modèle | Fitness | Précision | F-score | Erreurs restantes* |
 |---|---|---|---|---|
 | Référence (IMf, bruit 0,05) | 0,9997 | 0,9999 | 0,9998 | 0 |
 | Base : variante la plus fréquente | 0,846 | 1,000 | 0,917 | 0 |
-| Base : modèle « fleur » | 1,000 | 0,207 | 0,343 | 0 |
+| Base : modèle « fleur » | 0,9998 | 0,207 | 0,343 | 0 |
 | Gemini Flash | 0,9997 ± 0,000 | 0,9999 ± 0,000 | 0,9998 ± 0,000 | 0 |
 | GPT-OSS 20B | 0,983 ± 0,011 | 0,978 ± 0,038 | 0,980 ± 0,024 | 0 |
 | Qwen3.8 27B | 0,965 ± 0,060 | 0,717 ± 0,017 | 0,822 ± 0,031 | 0 |
+
+*Erreurs restantes après réparation automatique (activités inventées ou oubliées, JSON invalide persistant). Avant réparation, GPT-OSS 20B a produit 1 à 2 erreurs de format par essai, corrigées au tour suivant (colonne « Erreurs de format (avant réparation) » de `outputs/comparaison_llm.csv`).
 
 ### Analyse
 - **Gemini Flash obtient le meilleur résultat** : ses 3 essais donnent exactement les mesures de la référence (fitness 0,9997, précision 0,9999, F-score 0,9998, 99,7 % de traces conformes) : son modèle a le même comportement que la référence, avec une variabilité nulle.
@@ -103,6 +105,7 @@ Journal nettoyé : 12 049 événements, 1 788 cas, 34 variantes. Chaque LLM reç
 - Les trois LLM sont nettement meilleurs que les deux bases, chacune faible sur un axe (fitness pour la variante unique, précision pour le modèle « fleur »).
 
 ### Limites
+- Le nettoyage retire 212 séjours (10,6 %) au lieu de ne retirer que les lignes fautives : les modèles sont découverts et évalués sur un journal plus propre que l'extraction brute.
 - Seulement 3 essais par modèle et un seul prompt : le classement est indicatif. Deux runs complets successifs ont donné des moyennes différentes (GPT-OSS : F-score 0,957 puis 0,980 ; Qwen : 0,863 puis 0,822), ce qui illustre la variabilité à température 0,7.
 - Un écart-type nul (Gemini) sur 3 essais ne prouve pas la stabilité à long terme.
 - La référence IMf est un point de comparaison, pas une vérité terrain.
